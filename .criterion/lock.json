@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "generatedBy": "criterion-team@0.1.0",
+  "entries": [
+    {
+      "source": "preset:team-monorepo",
+      "kind": "preset",
+      "sha256": "ecdbf000eaf2017de9646d8efe3fe0955b1ff4f3fb2a29cf0c10e754858de29a",
+      "updatedAt": "2026-12-04T10:38:42.445Z"
+    }
+  ]
+}

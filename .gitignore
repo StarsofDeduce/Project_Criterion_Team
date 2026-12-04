@@ -1,0 +1,11 @@
+node_modules/
+packages/*/dist/
+*.tsbuildinfo
+.DS_Store
+Thumbs.db
+*.log
+.criterion.local.yaml
+.criterion.local.json
+criterion-report.sarif
+criterion-audit.jsonl
+coverage/

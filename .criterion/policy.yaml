@@ -1,0 +1,23 @@
+# Project Criterion Team Policy — committed to Git as the team's single source of truth.
+version: 1
+team: criterion-team
+extends:
+  - preset:team-monorepo
+governance:
+  minTier: standard
+  allowLocalEnvBypass: false
+  protectPolicyFiles: true
+  policyOwners: []
+  requireLockfileIntegrity: true
+  requiredVerifyCommands:
+    - npm run typecheck
+    - npm run build
+    - npm test
+pathPolicies:
+  - name: core-security-paths
+    match:
+      - "**/auth/**"
+      - "**/payments/**"
+      - "**/migrations/**"
+    tier: paranoid
+    requireSecurityReview: true

@@ -1,0 +1,92 @@
+name: 'Project Criterion Team Gate'
+description: 'Git-native team engineering standards & AI Agent governance PR Gate (0-token deterministic checks, SARIF annotations, sticky PR comment).'
+branding:
+  icon: 'shield'
+  color: 'blue'
+
+inputs:
+  base-ref:
+    description: 'Base Git ref for PR diff comparison (defaults to github.base_ref).'
+    required: false
+    default: ''
+  head-ref:
+    description: 'Head Git ref for PR diff comparison (defaults to HEAD).'
+    required: false
+    default: 'HEAD'
+  post-comment:
+    description: 'Post or update a single sticky PR comment summarizing Criterion Team Gate results.'
+    required: false
+    default: 'true'
+  upload-sarif:
+    description: 'Generate a SARIF 2.1.0 report at criterion-report.sarif and upload to GitHub Code Scanning.'
+    required: false
+    default: 'true'
+  sarif-file:
+    description: 'Path for generated SARIF 2.1.0 output.'
+    required: false
+    default: 'criterion-report.sarif'
+  audit-file:
+    description: 'Path for structured CriterionAuditEvent JSONL output.'
+    required: false
+    default: 'criterion-audit.jsonl'
+  fail-on-block:
+    description: 'Fail the workflow job when any blocking team rule triggers.'
+    required: false
+    default: 'true'
+
+outputs:
+  sarif-file:
+    description: 'Path to the generated SARIF 2.1.0 report.'
+    value: ${{ inputs.sarif-file }}
+  audit-file:
+    description: 'Path to the structured JSONL audit event file.'
+    value: ${{ inputs.audit-file }}
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '22'
+
+    - name: Build Project Criterion Team CLI
+      shell: bash
+      run: |
+        cd "${{ github.action_path }}"
+        npm ci --ignore-scripts
+        npm run build
+
+    - name: Run Criterion Team CI Gate
+      id: gate
+      shell: bash
+      env:
+        GITHUB_TOKEN: ${{ github.token }}
+      run: |
+        ARGS=(
+          ci
+          --sarif "${{ inputs.sarif-file }}"
+          --audit "${{ inputs.audit-file }}"
+        )
+        if [ -n "${{ inputs.base-ref }}" ]; then
+          ARGS+=(--base "${{ inputs.base-ref }}")
+        elif [ -n "${{ github.base_ref }}" ]; then
+          ARGS+=(--base "origin/${{ github.base_ref }}")
+        fi
+        if [ -n "${{ inputs.head-ref }}" ]; then
+          ARGS+=(--head "${{ inputs.head-ref }}")
+        fi
+        if [ "${{ inputs.post-comment }}" = "true" ]; then
+          ARGS+=(--comment)
+        fi
+        if [ "${{ inputs.fail-on-block }}" != "true" ]; then
+          ARGS+=(--no-fail)
+        fi
+        node "${{ github.action_path }}/packages/cli/dist/bin.js" "${ARGS[@]}"
+
+    - name: Upload SARIF Report
+      if: always() && inputs.upload-sarif == 'true' && hashFiles(inputs.sarif-file) != ''
+      uses: github/codeql-action/upload-sarif@v3
+      continue-on-error: true
+      with:
+        sarif_file: ${{ inputs.sarif-file }}

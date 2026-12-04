@@ -1,0 +1,6 @@
+# Built-in reference preset: preset:team-startup
+# Suitable for fast-moving early-stage teams that still enforce hard security & policy integrity floors.
+version: 1
+team: startup-team
+extends:
+  - preset:team-startup

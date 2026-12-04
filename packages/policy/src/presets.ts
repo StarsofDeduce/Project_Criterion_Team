@@ -1,0 +1,258 @@
+import type { PartialTeamPolicyConfig, TeamPolicyConfig } from './types.js';
+
+export const DEFAULT_TEAM_POLICY: TeamPolicyConfig = {
+  version: 1,
+  team: 'default-team',
+  extends: [],
+  tier: 'auto',
+  stage: 'auto',
+  governance: {
+    minTier: 'standard',
+    allowLocalEnvBypass: false,
+    allowPersonalWaiversOnLocked: false,
+    protectPolicyFiles: true,
+    policyFiles: [
+      '.criterion/**',
+      '.github/workflows/criterion*',
+      'CODEOWNERS',
+      '.github/CODEOWNERS',
+      'docs/CODEOWNERS',
+    ],
+    policyOwners: [],
+    requireLockfileIntegrity: true,
+    requiredVerifyCommands: [],
+  },
+  lockedRules: [
+    'security/secret-leak',
+    'git-sync/protected-branch',
+    'ownership/policy-self-protection',
+    'collaboration/waiver-governance',
+  ],
+  lockedDomains: ['security'],
+  protectedBranches: ['main', 'master', 'release/*', 'production'],
+  branchNamePattern: '^(feat|fix|chore|docs|refactor|test|perf|ci|hotfix|release)/[a-z0-9._-]+$',
+  sensitivePathPatterns: [
+    '**/auth/**',
+    '**/security/**',
+    '**/payment*/**',
+    '**/billing/**',
+    '**/crypto/**',
+    '**/migrations/**',
+    '**/db/**',
+    '**/.github/workflows/**',
+    '**/.criterion/**',
+    '**/.env*',
+    '**/*.pem',
+    '**/*.key',
+  ],
+  contractPathPatterns: [
+    '**/openapi*.{yaml,yml,json}',
+    '**/swagger*.{yaml,yml,json}',
+    '**/*.proto',
+    '**/*.graphql',
+    '**/schema.prisma',
+    '**/api/**',
+    '**/contracts/**',
+  ],
+  migrationPathPatterns: [
+    '**/migrations/**',
+    '**/migrate/**',
+    '**/*.sql',
+    '**/schema.prisma',
+    '**/alembic/versions/**',
+  ],
+  scopeDriftFileThreshold: 14,
+  scopeDriftModuleThreshold: 4,
+  largeDiffLineThreshold: 500,
+  maxHookDepth: 4,
+  loopRepeatThreshold: 3,
+  loopWindowSeconds: 180,
+  deduplicateInSession: true,
+  maxNudgesPerEvent: 4,
+  commitStyle: {
+    convention: 'conventional',
+    language: 'any',
+    allowedTypes: ['feat', 'fix', 'docs', 'style', 'refactor', 'perf', 'test', 'build', 'ci', 'chore', 'revert'],
+    requireScope: false,
+    requireIssueRef: false,
+    issuePattern: '(#\\d+|[A-Z]{2,10}-\\d+)',
+    minSubjectLength: 6,
+    maxSubjectLength: 72,
+  },
+  prPolicy: {
+    language: 'any',
+    requireTitleConvention: true,
+    requireIssueRef: true,
+    issuePattern: '(#\\d+|[A-Z]{2,10}-\\d+)',
+    requiredSections: ['Summary', 'Verification'],
+    maxChangedLinesSoft: 600,
+    maxChangedLinesHard: 1500,
+    maxCrossOwnerTeams: 2,
+    requireVerificationEvidence: true,
+    verificationPatterns: [
+      'npm\\s+(run\\s+)?(test|typecheck|build|lint)',
+      'pnpm\\s+(test|typecheck|build|lint)',
+      'yarn\\s+(test|typecheck|build|lint)',
+      'pytest',
+      'go\\s+test',
+      'cargo\\s+test',
+      'mvn\\s+test',
+      'gradle\\s+test',
+      '\\[x\\]',
+      'pass(ed|ing)?\\s*\\(?\\d+/\\d+\\)?',
+      '测试通过|验证通过|已验证|通过',
+    ],
+    requireBreakingChangeNote: true,
+  },
+  dependencyPolicy: {
+    requireLockfileSync: true,
+    blockedPackages: ['event-stream', 'flatmap-stream', 'ua-parser-js@0.7.29'],
+    warnInstallScripts: true,
+    allowMajorUpgradeWithoutNote: false,
+  },
+  pathPolicies: [],
+  domains: {
+    'git-sync': true,
+    'scope-guard': true,
+    verification: true,
+    security: true,
+    delivery: true,
+    'docs-sync': true,
+    ownership: true,
+    collaboration: true,
+    'supply-chain': true,
+    'ci-parity': true,
+  },
+  rules: {},
+};
+
+export const BUILTIN_PRESETS: Record<string, PartialTeamPolicyConfig> = {
+  'preset:team-startup': {
+    preset: 'preset:team-startup',
+    tier: 'auto',
+    governance: {
+      minTier: 'chill',
+      allowLocalEnvBypass: true,
+      allowPersonalWaiversOnLocked: false,
+      protectPolicyFiles: true,
+      requireLockfileIntegrity: true,
+    },
+    lockedRules: [
+      'security/secret-leak',
+      'git-sync/protected-branch',
+      'ownership/policy-self-protection',
+    ],
+    lockedDomains: [],
+    prPolicy: {
+      requireTitleConvention: false,
+      requireIssueRef: false,
+      requiredSections: ['Summary'],
+      maxChangedLinesSoft: 900,
+      maxChangedLinesHard: 2200,
+      maxCrossOwnerTeams: 4,
+      requireVerificationEvidence: false,
+    },
+  },
+  'preset:team-standard': {
+    preset: 'preset:team-standard',
+    tier: 'auto',
+    governance: {
+      minTier: 'standard',
+      allowLocalEnvBypass: false,
+      allowPersonalWaiversOnLocked: false,
+      protectPolicyFiles: true,
+      requireLockfileIntegrity: true,
+    },
+    lockedRules: [
+      'security/secret-leak',
+      'security/high-risk-sink',
+      'git-sync/protected-branch',
+      'ownership/policy-self-protection',
+      'collaboration/waiver-governance',
+    ],
+    lockedDomains: ['security'],
+  },
+  'preset:team-strict': {
+    preset: 'preset:team-strict',
+    tier: 'strict',
+    governance: {
+      minTier: 'strict',
+      allowLocalEnvBypass: false,
+      allowPersonalWaiversOnLocked: false,
+      protectPolicyFiles: true,
+      requireLockfileIntegrity: true,
+    },
+    lockedRules: [
+      'security/secret-leak',
+      'security/high-risk-sink',
+      'git-sync/protected-branch',
+      'ownership/policy-self-protection',
+      'ownership/protected-path-approval',
+      'collaboration/waiver-governance',
+      'collaboration/pr-contract',
+      'collaboration/ai-verification-evidence',
+      'collaboration/schema-compat-guard',
+      'supply-chain/dependency-policy',
+      'supply-chain/rule-pack-integrity',
+    ],
+    lockedDomains: ['security', 'ownership', 'supply-chain'],
+    commitStyle: {
+      requireScope: true,
+      requireIssueRef: true,
+    },
+    prPolicy: {
+      requireTitleConvention: true,
+      requireIssueRef: true,
+      requiredSections: ['Summary', 'Risk', 'Verification'],
+      maxChangedLinesSoft: 400,
+      maxChangedLinesHard: 900,
+      maxCrossOwnerTeams: 1,
+      requireVerificationEvidence: true,
+    },
+  },
+  'preset:team-monorepo': {
+    preset: 'preset:team-monorepo',
+    tier: 'auto',
+    governance: {
+      minTier: 'standard',
+      allowLocalEnvBypass: false,
+      allowPersonalWaiversOnLocked: false,
+      protectPolicyFiles: true,
+      requireLockfileIntegrity: true,
+    },
+    lockedRules: [
+      'security/secret-leak',
+      'security/high-risk-sink',
+      'git-sync/protected-branch',
+      'ownership/policy-self-protection',
+      'ownership/codeowner-alignment',
+      'collaboration/waiver-governance',
+      'supply-chain/dependency-policy',
+    ],
+    lockedDomains: ['security', 'ownership'],
+    scopeDriftFileThreshold: 18,
+    scopeDriftModuleThreshold: 3,
+    prPolicy: {
+      maxCrossOwnerTeams: 2,
+      maxChangedLinesSoft: 700,
+      maxChangedLinesHard: 1600,
+      requireVerificationEvidence: true,
+    },
+  },
+};
+
+export function normalizePresetName(name: string): string {
+  const trimmed = name.trim().toLowerCase();
+  if (trimmed.startsWith('preset:')) return trimmed;
+  if (trimmed.startsWith('team-')) return `preset:${trimmed}`;
+  return `preset:team-${trimmed}`;
+}
+
+export function getBuiltinPreset(name: string): PartialTeamPolicyConfig | null {
+  const key = normalizePresetName(name);
+  return BUILTIN_PRESETS[key] ?? null;
+}
+
+export function listBuiltinPresets(): string[] {
+  return Object.keys(BUILTIN_PRESETS);
+}

@@ -1,0 +1,6 @@
+# Built-in reference preset: preset:team-strict
+# Designed for fintech, security-sensitive, and core platform teams with strict auditability.
+version: 1
+team: platform-security
+extends:
+  - preset:team-strict

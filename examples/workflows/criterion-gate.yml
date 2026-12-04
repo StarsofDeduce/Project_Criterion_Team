@@ -1,0 +1,25 @@
+# Copy this file to your team repository at `.github/workflows/criterion-gate.yml`
+name: Criterion Team Gate
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited, labeled, unlabeled]
+
+permissions:
+  contents: read
+  pull-requests: write
+  security-events: write
+
+jobs:
+  criterion-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: StarsofDeduce/Project_Criterion_Team@main
+        with:
+          post-comment: true
+          upload-sarif: true
+          fail-on-block: true

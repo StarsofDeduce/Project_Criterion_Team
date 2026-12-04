@@ -1,0 +1,3 @@
+# Git-tracked team waivers. Every waiver requires id, ruleId, reason, issue, approvedBy, and ISO-8601 expiresAt.
+version: 1
+waivers: []

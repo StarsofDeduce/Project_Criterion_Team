@@ -1,0 +1,17 @@
+{
+  "name": "@criterion-team/ci-reporter",
+  "version": "0.1.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "dependencies": {
+    "@criterion-team/policy": "0.1.0",
+    "@criterion-team/engine": "0.1.0"
+  }
+}

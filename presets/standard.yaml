@@ -1,0 +1,6 @@
+# Built-in reference preset: preset:team-standard
+# Recommended default for most engineering teams using AI Coding Agents collaboratively.
+version: 1
+team: engineering-team
+extends:
+  - preset:team-standard

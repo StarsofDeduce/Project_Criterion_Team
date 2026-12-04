@@ -1,0 +1,40 @@
+# Example team policy for a multi-team TypeScript monorepo
+version: 1
+team: core-monorepo
+
+extends:
+  - preset:team-monorepo
+
+governance:
+  minTier: standard
+  allowLocalEnvBypass: false
+  protectPolicyFiles: true
+  policyOwners:
+    - "@acme/platform-leads"
+    - "@acme/security"
+  requireLockfileIntegrity: true
+  requiredVerifyCommands:
+    - "npm run typecheck"
+    - "npm test"
+
+lockedRules:
+  - security/secret-leak
+  - security/high-risk-sink
+  - ownership/policy-self-protection
+  - collaboration/waiver-governance
+  - collaboration/ai-verification-evidence
+
+pathPolicies:
+  - name: payments-critical
+    match: ["packages/payments/**", "db/migrations/**"]
+    tier: paranoid
+    requireOwners: ["@acme/payments-leads"]
+    requireSecurityReview: true
+    requireMigrationNote: true
+
+prPolicy:
+  requireTitleConvention: true
+  requireIssueRef: true
+  requiredSections: ["Summary", "Verification"]
+  maxCrossOwnerTeams: 2
+  requireVerificationEvidence: true

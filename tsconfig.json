@@ -1,0 +1,11 @@
+{
+  "files": [],
+  "references": [
+    { "path": "packages/policy" },
+    { "path": "packages/engine" },
+    { "path": "packages/rules-team" },
+    { "path": "packages/ci-reporter" },
+    { "path": "packages/adapters" },
+    { "path": "packages/cli" }
+  ]
+}

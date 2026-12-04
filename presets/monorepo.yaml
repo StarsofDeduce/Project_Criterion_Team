@@ -1,0 +1,6 @@
+# Built-in reference preset: preset:team-monorepo
+# Optimized for multi-team monorepos with CODEOWNERS boundaries and cross-package impact checks.
+version: 1
+team: monorepo-platform
+extends:
+  - preset:team-monorepo
